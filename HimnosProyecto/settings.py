@@ -41,9 +41,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 # DJANGO HTMX PARA BUSQUEDAS DINAMICAS
     'django_htmx',
-# BOOTSTRAP
-    'bootstrap5',
-    'django_bootstrap_icons',
 # DJANGO APPS
     'apiBiblia',
     'apiHimnos',

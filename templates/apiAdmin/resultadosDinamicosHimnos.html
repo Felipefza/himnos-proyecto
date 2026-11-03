@@ -1,5 +1,4 @@
 {% load static %}
-{% load bootstrap_icons %}
 
 <div class="container-fluid d-flex row g-3 justify-content-center">
 
@@ -8,7 +7,7 @@
 
       <h6 class="card-title mt-3 mb-3">Añadir Himno</h6>
 
-        {% bs_icon 'plus-circle-dotted' size='4rem' %}
+        <i class="bi bi-plus-circle-dotted" style="font-size: 3rem;"></i>
 
       <a class="stretched-link" href="{% url 'ApiAdmin_agregar' %}"></a>
     </div>
