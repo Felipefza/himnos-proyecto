@@ -3,14 +3,14 @@ from typing import Any
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db.models import ObjectDoesNotExist, QuerySet
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 
 from apiBiblia.models import Versiculos, VersiculosActivos
 from apiHimnos.models import Himnos, HimnosActivo, ParrafoCoros, Parrafos
-from HimnosProyecto import settings
 from static.scripts.busqueda import BusquedaFuzz
 
+from .forms import HimnoForm
 
 fuzz: BusquedaFuzz = BusquedaFuzz()
 
@@ -21,10 +21,12 @@ def obtenerHimnos(request: HttpRequest) -> HttpResponse:
   himnos: QuerySet[Himnos] = Himnos.objects.all()
   himnos = himnos.order_by('numero')
 
-  himnoActivo: QuerySet[HimnosActivo] | None = HimnosActivo.objects.first()
+  himnoActivo: HimnosActivo | None = HimnosActivo.objects.first()
 
   if himnoActivo:
-    himnos = himnos.exclude(himno_id=himnoActivo.himno_id_fk.himno_id)
+
+
+    himnos      = himnos.exclude(himno_id=himnoActivo.himno_id_fk.himno_id)
     himnoActivo = Himnos.objects.get(himno_id=himnoActivo.himno_id_fk.himno_id)
 
   himnosDatos: list[Any] = list(himnos.values())
@@ -179,18 +181,24 @@ def desactivarHimno(request: HttpRequest, himno_id: int) -> HttpResponse:
 
 @login_required(login_url='/administrador/')
 def agregarHimno(request: HttpRequest) -> HttpResponse:
-    datos = {}
-
     if request.method == 'POST':
         try:
-            numero: str | None = request.POST.get('numero')
-            titulo: str | None = request.POST.get('titulo')
+            numero: str | None | object = request.POST.get('numero')
 
             opcionParrafo: list[str] | None = request.POST.getlist('opcionParrafo')
             textoParrafos: list[str] | None = request.POST.getlist('textoParrafo')
 
-            himno: Himnos = Himnos(numero=numero, titulo=titulo)
-            himno.save()
+            assert type(opcionParrafo) == list
+            assert type(textoParrafos) == list
+
+            himno_form: HimnoForm = HimnoForm(request.POST)
+            himno: Himnos
+
+            if himno_form.is_valid():
+                himno_form.save()
+                himno = Himnos.objects.get(numero=numero)
+            else:
+                return render(request=request, template_name='apiAdmin/agregarHimno.html')
 
             index: int = 1
 
@@ -207,18 +215,23 @@ def agregarHimno(request: HttpRequest) -> HttpResponse:
 
             return redirect('ApiAdmin_listarHimnos')
 
-        except ValueError:
-            ...
+        except ValueError as e:
+            print(e)
+            return render(request=request, template_name='apiAdmin/agregarHimno.html')
 
-    return render(request=request, template_name='apiAdmin/agregarHimno.html', context=datos)
+        except AssertionError as e:
+            print(e)
+            return render(request=request, template_name='apiAdmin/agregarHimno.html')
+
+    return render(request=request, template_name='apiAdmin/agregarHimno.html')
 
 
 @login_required(login_url='/administrador/')
 def modificarHimno(request: HttpRequest, himno_id: int) -> HttpResponse:
     if request.method == 'POST':
         try:
-            numero: str | None = request.POST.get('numero')
-            titulo: str | None = request.POST.get('titulo')
+            numero: str | None | object = request.POST.get('numero')
+            titulo: str | None | object = request.POST.get('titulo')
 
             opcionParrafo: list[str] | None = request.POST.getlist('opcionParrafo')
             textoParrafos: list[str] | None = request.POST.getlist('textoParrafo')
@@ -226,9 +239,15 @@ def modificarHimno(request: HttpRequest, himno_id: int) -> HttpResponse:
             if not numero or not titulo or not opcionParrafo or not textoParrafos:
                 raise ValueError
 
-            # ELiminar El Himno Y despues crearlo de nuevo
-            himnoEliminar: Himnos = Himnos.objects.get(himno_id=himno_id)
-            himnoEliminar.delete()
+            himno: Himnos = Himnos.objects.get(numero=numero)
+
+            himno_form: HimnoForm = HimnoForm(data=request.POST, instance=himno)
+
+            if himno_form.is_valid():
+                himno_form.save()
+            else:
+                himno_form = HimnoForm()
+                raise Exception
 
             parrafosEliminar: QuerySet[Parrafos] = Parrafos.objects.filter(himno_id_fk=himno_id)
             parrafoCorosEliminar: QuerySet[Parrafos] = ParrafoCoros.objects.filter(himno_id_fk=himno_id)
@@ -239,8 +258,6 @@ def modificarHimno(request: HttpRequest, himno_id: int) -> HttpResponse:
             for item in parrafoCorosEliminar:
                 item.delete()
 
-            himnoMod: Himnos = Himnos(numero=numero, titulo=titulo)
-            himnoMod.save()
 
             index: int = 1
 
@@ -248,17 +265,21 @@ def modificarHimno(request: HttpRequest, himno_id: int) -> HttpResponse:
                 result: Parrafos | ParrafoCoros
 
                 if opcion == 'parrafo':
-                    result = Parrafos(parrafo=parrafo, numero_parrafo=index, himno_id_fk=himnoMod)
+                    result = Parrafos(parrafo=parrafo, numero_parrafo=index, himno_id_fk=himno)
                 else:
-                    result = ParrafoCoros(parrafo=parrafo, numero_parrafo=index, himno_id_fk=himnoMod)
+                    result = ParrafoCoros(parrafo=parrafo, numero_parrafo=index, himno_id_fk=himno)
 
                 result.save()
                 index += 1
 
             return redirect('ApiAdmin_listarHimnos')
 
-        except ValueError, ObjectDoesNotExist:
-            ...
+        except ObjectDoesNotExist as e:
+            print(e)
+
+        except ValueError as e:
+            print(e)
+
 
     himno: Himnos = Himnos.objects.get(himno_id=himno_id)
     parrafos: QuerySet[Parrafos] = Parrafos.objects.filter(himno_id_fk=himno_id)
@@ -294,8 +315,8 @@ def autentificacion(request: HttpRequest) -> HttpResponse:
         return redirect('ApiAdmin_listarHimnos')
 
     if request.method == "GET":
-        usuario: str | None = request.GET.get('usuario')
-        contrasena: str | None = request.GET.get('contrasena')
+        usuario:    str | None | object = request.GET.get('usuario')
+        contrasena: str | None | object = request.GET.get('contrasena')
 
         user: object | None = authenticate(request=request, username=usuario, password=contrasena)
 
@@ -312,35 +333,144 @@ def logoutAdmin(request: HttpRequest) -> HttpResponse:
     return redirect('home')
 
 
-def obtenerCantidadCapitulos(request: HttpRequest, nombreLibro: str) -> JsonResponse:
-    datos = {}
+def obtenerCantidadCapitulos(nombreLibro: str) -> int:
+    cantidad: int
 
     try:
-        cantidad: int = Versiculos.objects.filter(nombreLibro=nombreLibro, versiculo=1).count()
+        cantidad = Versiculos.objects.filter(nombreLibro=nombreLibro, versiculo=1).count()
 
-        datos['cantidadCapitulos'] = cantidad
+    except ObjectDoesNotExist as e:
+        print(e)
+        cantidad = 0
 
-    except ObjectDoesNotExist:
-        datos['cantidadCapitulos'] = 0
-
-    return JsonResponse(data=datos)
+    return cantidad
 
 
-def obtenerCantidadVersiculos(request: HttpRequest, nombreLibro: str, numeroCapitulo: int) -> JsonResponse:
-    datos = {}
+def obtenerCantidadVersiculos(nombreLibro: str, numeroCapitulo: int) -> int:
+    cantidad: int
 
     try:
-        cantidad: int = Versiculos.objects.filter(nombreLibro=nombreLibro, capitulo=numeroCapitulo).count()
+        cantidad = Versiculos.objects.filter(nombreLibro=nombreLibro, capitulo=numeroCapitulo).count()
 
-        datos['cantidadVersiculos'] = cantidad
+    except ObjectDoesNotExist as e:
+        print(e)
+        cantidad = 0
 
-    except ObjectDoesNotExist:
-        datos['cantidadVersiculos'] = 0
-
-    return JsonResponse(data=datos)
+    return cantidad
 
 
-def agregarVersiculosActivos(request: HttpRequest, ) -> HttpResponse:
+def agregarVersiculosActivos(request: HttpRequest) -> HttpResponse:
+    datos = {}
+
+    nombreLibros: QuerySet[Versiculos] = Versiculos.objects.filter(capitulo=1, versiculo=1)
+    datos['libros'] = nombreLibros
+
+    datos['hayVersiculoActivo'] = False
+
+    datos['versiculoActivo'] = {
+        'versiculos_activos_comienzo_fk': {
+            'libro':        1,
+            'capitulo':     1,
+            'versiculo':    1,
+            'nombreLibro': 'Génesis',
+        },
+        'versiculos_activos_fin_fk': {
+            'libro':        1,
+            'capitulo':     1,
+            'versiculo':    2,
+            'nombreLibro': 'Génesis',
+        }
+    }
+
+    datos['cantidadCapitulos']  = [ index for index in range(1, obtenerCantidadCapitulos('Génesis')            + 1) ]
+    datos['cantidadVersiculos'] = [ index for index in range(1, obtenerCantidadVersiculos('Génesis', 1) + 1) ]
+
+    if request.method == 'POST':
+        if request.POST.get('accion') == 'eliminar':
+            return desactivarVersiculosActivos(request)
+
+        numeroCapituloInt:          int
+        numeroVersiculoComienzoInt: int
+        numeroVersiculoFinInt:      int
+
+        versiculoAEliminar: QuerySet[VersiculosActivos] | None
+
+        nombreLibro:             str | None | object = request.POST.get(key='nombreLibro',             default=None)
+        numeroCapitulo:          str | None | object = request.POST.get(key='numeroCapitulo',          default=None)
+        numeroVersiculoComienzo: str | None | object = request.POST.get(key='numeroVersiculoComienzo', default=None)
+        numeroVersiculoFin:      str | None | object = request.POST.get(key='numeroVersiculoFin',      default=None)
+
+        try:
+            assert type(numeroCapitulo)          == str \
+               and type(numeroVersiculoComienzo) == str \
+               and type(numeroVersiculoFin)      == str
+
+            numeroCapituloInt          = int(numeroCapitulo)
+            numeroVersiculoComienzoInt = int(numeroVersiculoComienzo)
+            numeroVersiculoFinInt      = int(numeroVersiculoFin)
+
+        except AssertionError as e:
+            print(e)
+            return render(request=request, template_name='apiAdmin/opcionesBiblia.html', context=datos)
+
+        versiculosComienzo: Versiculos | None = Versiculos.objects.get(nombreLibro=nombreLibro, capitulo=numeroCapituloInt, versiculo=numeroVersiculoComienzoInt)
+        versiculosFin:      Versiculos | None = Versiculos.objects.get(nombreLibro=nombreLibro, capitulo=numeroCapituloInt, versiculo=numeroVersiculoFinInt)
+
+        if versiculosComienzo and versiculosFin:
+            try:
+                assert versiculosComienzo.versiculo < versiculosFin.versiculo
+                versiculoAEliminar = VersiculosActivos.objects.all()
+
+                if versiculoAEliminar:
+                    versiculoAEliminar.delete()
+
+                versiculosActivos: VersiculosActivos = VersiculosActivos(versiculos_activos_comienzo_fk=versiculosComienzo, versiculos_activos_fin_fk=versiculosFin)
+                versiculosActivos.save()
+
+            except AssertionError as e:
+                print(e)
+
+    versiculoActivoActual: VersiculosActivos | None = VersiculosActivos.objects.first()
+
+    if versiculoActivoActual is not None:
+        datos['hayVersiculoActivo'] = True
+
+        try:
+            assert type(versiculoActivoActual.versiculos_activos_comienzo_fk) == Versiculos
+            assert type(versiculoActivoActual.versiculos_activos_fin_fk)      == Versiculos
+
+        except AssertionError as e:
+            print(e)
+            return render(request=request, template_name='apiAdmin/opcionesBiblia.html', context=datos)
+
+        libroVersiculoComienzo:       int = versiculoActivoActual.versiculos_activos_comienzo_fk.libro
+        nombreLibroVersiculoComienzo: str = versiculoActivoActual.versiculos_activos_comienzo_fk.nombreLibro
+        capituloVersiculoComienzo:    int = versiculoActivoActual.versiculos_activos_comienzo_fk.capitulo
+        versiculoComienzo:            int = versiculoActivoActual.versiculos_activos_comienzo_fk.versiculo
+        versiculoFin:                 int = versiculoActivoActual.versiculos_activos_fin_fk.versiculo
+
+        datos['versiculoActivo'] = {
+            'versiculos_activos_comienzo_fk': {
+                'libro':       libroVersiculoComienzo,
+                'capitulo':    capituloVersiculoComienzo,
+                'versiculo':   versiculoComienzo,
+                'nombreLibro': nombreLibroVersiculoComienzo,
+            },
+            'versiculos_activos_fin_fk': {
+                'libro':       libroVersiculoComienzo,
+                'capitulo':    capituloVersiculoComienzo,
+                'versiculo':   versiculoFin,
+                'nombreLibro': nombreLibroVersiculoComienzo,
+            }
+        }
+
+        datos['cantidadCapitulos']  = [ index for index in range(1, obtenerCantidadCapitulos(nombreLibroVersiculoComienzo)                             + 1) ]
+        datos['cantidadVersiculos'] = [ index for index in range(1, obtenerCantidadVersiculos(nombreLibroVersiculoComienzo, capituloVersiculoComienzo) + 1) ]
+
+    return render(request=request, template_name='apiAdmin/opcionesBiblia.html', context=datos)
+
+
+def opcionesBiblia(request: HttpRequest, libro: str = 'Génesis', capitulo: int = 1) -> HttpResponse:
     datos = {}
 
     nombreLibros: QuerySet[Versiculos] = Versiculos.objects.filter(capitulo=1, versiculo=1)
@@ -348,73 +478,39 @@ def agregarVersiculosActivos(request: HttpRequest, ) -> HttpResponse:
 
     versiculoActivoActual: VersiculosActivos | None = VersiculosActivos.objects.first()
 
-    if versiculoActivoActual is None:
+    if versiculoActivoActual is not None:
+        datos['hayVersiculoActivo'] = True
+    else:
         datos['hayVersiculoActivo'] = False
 
-        datos['versiculoActivo'] = {
-            'versiculos_activos_comienzo_fk': {
-                'libro': 1,
-                'capitulo': 1,
-                'versiculo': 1,
-                'nombreLibro': 'Génesis',
-            },
-            'versiculos_activos_fin_fk': {
-                'libro': 1,
-                'capitulo': 1,
-                'versiculo': 2,
-                'nombreLibro': 'Génesis',
-            }
+    versiculoQuery: Versiculos = Versiculos.objects.get(nombreLibro=libro, capitulo=capitulo, versiculo=1)
+
+    datos['versiculoActivo'] = {
+        'versiculos_activos_comienzo_fk': {
+            'libro':        versiculoQuery.libro,
+            'capitulo':     capitulo,
+            'versiculo':    1,
+            'nombreLibro':  libro,
+        },
+        'versiculos_activos_fin_fk': {
+            'libro':        versiculoQuery.libro,
+            'capitulo':     capitulo,
+            'versiculo':    2,
+            'nombreLibro':  libro,
         }
+    }
 
-    else:
-        datos['hayVersiculoActivo'] = True
-
-        datos['versiculoActivo'] = versiculoActivoActual
-
-    versiculoAEliminar: QuerySet[VersiculosActivos] | None
-
-    nombreLibro: str | None = request.POST.get(key='nombreLibro', default=None)
-    numeroCapitulo: str | None = request.POST.get(key='numeroCapitulo', default=None)
-    numeroVersiculoComienzo: str | None = request.POST.get(key='numeroVersiculoComienzo', default=None)
-    numeroVersiculoFin: str | None = request.POST.get(key='numeroVersiculoFin', default=None)
-
-    if request.method == 'POST':
-        numeroCapituloInt: int
-        numeroVersiculoComienzoInt: int
-        numeroVersiculoFinInt: int
-
-        if numeroCapitulo and numeroVersiculoComienzo and numeroVersiculoFin:
-            numeroCapituloInt = int(numeroCapitulo)
-            numeroVersiculoComienzoInt = int(numeroVersiculoComienzo)
-            numeroVersiculoFinInt = int(numeroVersiculoFin)
-        else:
-            return render(request=request, template_name='apiAdmin/opcionesBiblia.html', context=datos)
-
-        versiculosComienzo: Versiculos | None = Versiculos.objects.get(nombreLibro=nombreLibro, capitulo=numeroCapituloInt, versiculo=numeroVersiculoComienzoInt)
-        versiculosFin: Versiculos | None = Versiculos.objects.get(nombreLibro=nombreLibro, capitulo=numeroCapituloInt, versiculo=numeroVersiculoFinInt)
-
-        if versiculosComienzo and versiculosFin:
-            if versiculosComienzo.versiculo > versiculosFin.versiculo:
-                return render(request=request, template_name='apiAdmin/opcionesBiblia.html', context=datos)
-
-            versiculoAEliminar = VersiculosActivos.objects.all()
-
-            if versiculoAEliminar:
-                versiculoAEliminar.delete()
-
-            versiculosActivos: VersiculosActivos = VersiculosActivos(versiculos_activos_comienzo_fk=versiculosComienzo, versiculos_activos_fin_fk=versiculosFin)
-            versiculosActivos.save()
-
-        return redirect('ApiAdmin_opcionesBiblia')
-
+    datos['cantidadCapitulos']  = [ index for index in range(1, obtenerCantidadCapitulos(libro)            + 1) ]
+    datos['cantidadVersiculos'] = [ index for index in range(1, obtenerCantidadVersiculos(libro, capitulo) + 1) ]
 
     return render(request=request, template_name='apiAdmin/opcionesBiblia.html', context=datos)
 
 
 def desactivarVersiculosActivos(request: HttpRequest) -> HttpResponse:
-    versiculoAEliminar = VersiculosActivos.objects.all()
+    versiculoAEliminar: QuerySet[VersiculosActivos] = VersiculosActivos.objects.all()
 
     if versiculoAEliminar:
         versiculoAEliminar.delete()
 
     return redirect('ApiAdmin_opcionesBiblia')
+

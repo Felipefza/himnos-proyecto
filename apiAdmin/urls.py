@@ -17,38 +17,32 @@ Including another URLconf
 
 from django.urls import URLPattern, URLResolver, path
 
-from .views import (
-    activarHimno,
-    agregarHimno,
-    agregarVersiculosActivos,
-    autentificacion,
-    desactivarHimno,
-    desactivarVersiculosActivos,
-    eliminarHimno,
-    listarHimnos,
-    logoutAdmin,
-    modificarHimno,
-    obtenerCantidadCapitulos,
-    obtenerCantidadVersiculos,
-    obtenerHimnos,
-    opcionesHimno,
-)
+from .views import (activarHimno, agregarHimno, agregarVersiculosActivos,
+                    autentificacion, desactivarHimno,
+                    desactivarVersiculosActivos, eliminarHimno, listarHimnos,
+                    logoutAdmin, modificarHimno, obtenerCantidadCapitulos,
+                    obtenerCantidadVersiculos, obtenerHimnos, opcionesBiblia,
+                    opcionesHimno)
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path(route='', view=autentificacion, name='ApiAdmin_autentificacion'),
+    path(route='logout/', view=logoutAdmin, name='ApiAdmin_logout'),
+
+    # ADMINISTRACION DE HIMNOS
     path(route='listarHimnos/', view=listarHimnos, name='ApiAdmin_listarHimnos'),
     path(route='obtenerHimnos/', view=obtenerHimnos, name='ApiAdmin_obtenerHimnos'),
     path(route='<int:himno_id>/', view=opcionesHimno, name='ApiAdmin_opcionesHimno'),
     path(route='agregar/', view=agregarHimno, name='ApiAdmin_agregar'),
     path(route='modificar/<int:himno_id>/', view=modificarHimno, name='ApiAdmin_modificar'),
     path(route='eliminar/<int:himno_id>/', view=eliminarHimno, name='ApiAdmin_eliminar'),
+
+    # ADMINISTRACION DE HIMNOS ACTIVOS
     path(route='activarHimno/<int:himno_id>/', view=activarHimno, name='ApiAdmin_activarHimno'),
     path(route='desactivarHimno/<int:himno_id>/', view=desactivarHimno, name='ApiAdmin_desactivarHimno'),
-    path(route='logout/', view=logoutAdmin, name='ApiAdmin_logout'),
 
+
+    # ADMINISTRACION DE VERSICULOS ACTIVOS
+    path(route='opcionesBiblia/<str:libro>/<int:capitulo>/', view=opcionesBiblia, name='ApiAdmin_opcionesBiblia'),
     path(route='opcionesBiblia/', view=agregarVersiculosActivos, name='ApiAdmin_opcionesBiblia'),
-    path(route='obtenerCantidadCapitulos/<str:nombreLibro>/', view=obtenerCantidadCapitulos, name='ApiAdmin_obtenerCantidadCapitulos'),
-    path(route='obtenerCantidadVersiculos/<str:nombreLibro>/<int:numeroCapitulo>/', view=obtenerCantidadVersiculos, name='ApiAdmin_obtenerCantidadVersiculos'),
-
     path(route='desactivarVersiculosActivos/', view=desactivarVersiculosActivos, name='ApiAdmin_desactivarVersiculosActivos'),
 ]

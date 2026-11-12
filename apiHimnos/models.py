@@ -13,7 +13,7 @@ from django.db.models import (
 class Himnos(models.Model):
     himno_id = AutoField(primary_key=True)
     titulo = TextField()
-    numero = IntegerField()
+    numero = IntegerField(unique=True)
 
     objects: models.Manager = models.Manager()
 

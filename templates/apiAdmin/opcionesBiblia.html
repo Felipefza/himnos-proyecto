@@ -25,10 +25,24 @@
     </head>
 
     <script>
-      const salir = () => {
-        window.location.href = "/administrador/";
-      };
+        const salir = () => {
+            window.location.href = "/administrador/";
+        };
 
+        const submitLibro = () => {
+            const nombreLibro = document.getElementById("nombreLibro");
+
+            window.location.href = "/administrador/opcionesBiblia/" + nombreLibro.value + "/" + 1 + "/";
+        }
+
+        const submitCapitulo = () => {
+            const nombreLibro = document.getElementById("nombreLibro");
+            const numeroCapitulo = document.getElementById("numeroCapitulo");
+
+            window.location.href = "/administrador/opcionesBiblia/" + nombreLibro.value + "/" + numeroCapitulo.value + "/";
+        }
+
+      /*
       const desactivar = async (id) => {
         window.location.href = "/administrador/desactivarVersiculosActivos/";
       };
@@ -51,23 +65,23 @@
       };
 
       const obtenerVersiculos = async () => {
-          const nombreLibro = document.getElementById("nombreLibro");
-          const numeroCapitulo = document.getElementById("numeroCapitulo");
+          const nombreLibro             = document.getElementById("nombreLibro");
+          const numeroCapitulo          = document.getElementById("numeroCapitulo");
           const numeroVersiculoComienzo = document.getElementById("numeroVersiculoComienzo");
-          const numeroVersiculoFin = document.getElementById("numeroVersiculoFin");
+          const numeroVersiculoFin      = document.getElementById("numeroVersiculoFin");
 
           const data = await fetch(api + "administrador/obtenerCantidadVersiculos/" + nombreLibro.value + "/" + numeroCapitulo.value + "/");
           const jsonData = await data.json()
 
           for (var index = 1; index < jsonData.cantidadVersiculos + 1; index++) {
-              const firstOption = document.createElement("option");
+              const firstOption  = document.createElement("option");
               const secondOption = document.createElement("option");
 
               firstOption.value = index;
-              firstOption.text = index;
+              firstOption.text  = index;
 
               secondOption.value = index;
-              secondOption.text = index;
+              secondOption.text  = index;
 
               numeroVersiculoComienzo.add(firstOption);
               numeroVersiculoFin.add(secondOption);
@@ -75,19 +89,19 @@
       }
 
     const renderCapitulos = async () => {
-        const nombreLibro = document.getElementById("nombreLibro");
+        const nombreLibro    = document.getElementById("nombreLibro");
         const numeroCapitulo = document.getElementById("numeroCapitulo");
 
         const numeroVersiculoComienzo = document.getElementById("numeroVersiculoComienzo");
-        const numeroVersiculoFin = document.getElementById("numeroVersiculoFin");
+        const numeroVersiculoFin      = document.getElementById("numeroVersiculoFin");
 
-        const data = await fetch(api + "administrador/obtenerCantidadCapitulos/" + nombreLibro.value + "/");
+        const data = await fetch(api + "administrador/obtenerCantidadCapitulos/" + nombreLibro.value + "/", {mode: 'cors'});
         const jsonData = await data.json()
 
         if (numeroCapitulo !== null) {
-            numeroCapitulo.innerHTML = "";
+            numeroCapitulo.innerHTML          = "";
             numeroVersiculoComienzo.innerHTML = "";
-            numeroVersiculoFin.innerHTML = "";
+            numeroVersiculoFin.innerHTML      = "";
         }
 
         for (var index = 1; index < jsonData.cantidadCapitulos + 1; index++) {
@@ -101,7 +115,7 @@
     };
 
     const renderVersiculos = async (nombreLibro, numeroCapitulo, numeroVersiculoComienzo, numeroVersiculoFin) => {
-        const data = await fetch(api + "administrador/obtenerCantidadVersiculos/" + nombreLibro.value + "/" + numeroCapitulo.value + "/");
+        const data = await fetch(api + "administrador/obtenerCantidadVersiculos/" + nombreLibro.value + "/" + numeroCapitulo.value + "/", {mode: 'cors'});
         const jsonData = await data.json()
 
         for (var index = 1; index < jsonData.cantidadVersiculos + 1; index++) {
@@ -121,9 +135,11 @@
 
 
       document.addEventListener("DOMContentLoaded", async () => {
-          await obtenerLibro();
-          await obtenerVersiculos();
+          x = await obtenerLibro();
+          y = await obtenerVersiculos();
       })
+
+      */
 
     </script>
 
@@ -142,58 +158,74 @@
             <hr class="m-5" />
 
 
-            <form id="formOpciones" class="form-input row" action="{% url 'ApiAdmin_opcionesBiblia' %}" method="post">
-                {% csrf_token %}
+            <form class="form-input row" action="{% url 'ApiAdmin_opcionesBiblia' %}" method="post">
+                    {% csrf_token %}
+                    <div class="row align-items-center input-group mb-4">
+                        <select id="nombreLibro" class="form-select col-auto" name="nombreLibro" onchange="submitLibro()">
+                            {% for item in libros %}
+                                {% if item.nombreLibro == versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro %}
+                                    <option value="{{ versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro }}" selected>{{ versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro }}</option>
+                                {% elif item.libro == versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro %}
+                                    <option value="{{ versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro }}">{{ versiculoActivo.versiculos_activos_comienzo_fk.libro }}</option>
+                                {% else %}
+                                    <option value="{{ item.nombreLibro }}">{{ item.nombreLibro }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
 
-                <div class="row align-items-center input-group mb-4">
-                    <select id="nombreLibro" class="form-select col-auto" name="nombreLibro" onchange="renderCapitulos()">
-                        {% for item in libros %}
-                            {% if forloop.first and item.libro == versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro %}
-                                <option value="{{ versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro }}" selected>{{ versiculoActivo.versiculos_activos_comienzo_fk.libro }}</option>
-                            {% elif forloop.first  %}
-                                <option value="{{ item.nombreLibro }}" selected>{{ item.nombreLibro }}</option>
-                            {% elif item.libro == versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro %}
-                                <option value="{{ versiculoActivo.versiculos_activos_comienzo_fk.nombreLibro }}">{{ versiculoActivo.versiculos_activos_comienzo_fk.libro }}</option>
-                            {% else %}
-                                <option value="{{ item.nombreLibro }}">{{ item.nombreLibro }}</option>
-                            {% endif %}
-                        {% endfor %}
-                    </select>
+                        <label class="col-auto" for="numeroCapitulo">Capitulo</label>
 
-                    <label class="col-auto" for="numeroCapitulo">Capitulo</label>
+                        <select id="numeroCapitulo" class="form-select col-auto" name="numeroCapitulo" onchange="submitCapitulo()">
+                            {% for index in cantidadCapitulos %}
+                                {% if index == versiculoActivo.versiculos_activos_comienzo_fk.capitulo %}
+                                    <option value="{{ index }}" selected>{{ index }}</option>
+                                {% else %}
+                                    <option value="{{ index }}">{{ index }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
 
-                    <select id="numeroCapitulo" class="form-select col-auto" name="numeroCapitulo" onchange="renderCapitulos()">
-                        <option value="{{ versiculoActivo.versiculos_activos_comienzo_fk.libro }}">{{ versiculoActivo.versiculos_activos_comienzo_fk.libro }}</option>
-                    </select>
-                </div>
+                    <div class="row align-items-center input-group mb-4">
 
-                <div class="row align-items-center input-group mb-4">
+                        <label class="col-auto" for="numeroVersiculoComienzo">Del</label>
 
-                    <label class="col-auto" for="numeroVersiculoComienzo">Del</label>
+                        <select id="numeroVersiculoComienzo" class="form-select col-auto" name="numeroVersiculoComienzo">
+                            {% for index in cantidadVersiculos %}
+                                {% if index == versiculoActivo.versiculos_activos_comienzo_fk.versiculo %}
+                                    <option value="{{ index }}" selected>{{ index }}</option>
+                                {% else %}
+                                    <option value="{{ index }}">{{ index }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
 
-                    <select id="numeroVersiculoComienzo" class="form-select col-auto" name="numeroVersiculoComienzo">
-                        <option value="{{ versiculoActivo.versiculos_activos_comienzo_fk.versiculo }}">{{ versiculoActivo.versiculos_activos_comienzo_fk.versiculo }}</option>
-                    </select>
+                        <label class="col-auto" for="numeroVersiculoFin">Hasta el</label>
 
-                    <label class="col-auto" for="numeroVersiculoFin">Hasta el</label>
+                        <select id="numeroVersiculoFin" class="form-select col-auto" name="numeroVersiculoFin">
+                            {% for index in cantidadVersiculos %}
+                                {% if index == versiculoActivo.versiculos_activos_fin_fk.versiculo %}
+                                    <option value="{{ index }}" selected>{{ index }}</option>
+                                {% else %}
+                                    <option value="{{ index }}">{{ index }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
 
-                    <select id="numeroVersiculoFin" class="form-select col-auto" name="numeroVersiculoFin">
-                        <option value="{{ versiculoActivo.versiculos_activos_fin_fk.versiculo }}">{{ versiculoActivo.versiculos_activos_fin_fk.versiculo }}</option>
-                    </select>
-                </div>
+                    <div class="d-flex flex-row-reverse align-items-center input-group mb-4">
+                        <button type="button" class="btn btn-danger col-auto m-3" onClick="salir()">Salir</button>
 
-                <div class="d-flex flex-row-reverse align-items-center input-group mb-4">
-                    <button type="button" class="btn btn-danger col-auto m-3" onClick="salir()">Salir</button>
+                        {% if hayVersiculoActivo %}
+                            <button type="submit" name="accion" value="eliminar"   class="btn btn-danger col-auto m-3">Desactivar</button>
+                            <button type="submit" name="accion" value="actualizar" class="btn btn-warning">Cambiar</button>
+                        {% else %}
+                            <button type="button" class="btn btn-danger col-auto m-3"disabled>Desactivar</button>
+                            <button type="submit" class="btn btn-primary">Activar</button>
+                        {% endif %}
 
-                    {% if hayVersiculoActivo %}
-                        <button type="button" class="btn btn-danger col-auto m-3" onClick="desactivar()">Desactivar</button>
-                        <button type="submit" class="btn btn-warning">Cambiar</button>
-                    {% else %}
-                        <button type="button" class="btn btn-danger col-auto m-3" onClick="desactivar()" disabled>Desactivar</button>
-                        <button type="submit" class="btn btn-primary">Activar</button>
-                    {% endif %}
-
-                </div>
+                    </div>
+                </form>
             </form>
           </div>
 

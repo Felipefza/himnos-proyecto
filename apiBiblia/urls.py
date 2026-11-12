@@ -16,13 +16,9 @@ Including another URLconf
 """
 from django.urls import URLPattern, URLResolver, path
 
-from apiBiblia.views import (
-    listarBiblia,
-    mostrarCapitulo,
-    mostrarRangoVersiculos,
-    mostrarVersiculos,
-    obtenerLibros,
-)
+from apiBiblia.views import (listarBiblia, mostrarCapitulo,
+                             mostrarRangoVersiculos, mostrarVersiculos,
+                             obtenerLibros)
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path(route='', view=listarBiblia, name='ApiBiblia_listarBiblia'),
