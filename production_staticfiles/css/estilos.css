@@ -757,7 +757,7 @@ a {
 @media (max-width: 575.98px) {
   .app-hero {
     padding: 2.5rem 0 2rem;
-    border-radius: 0 0 1.25rem 1.25rem;
+    /* border-radius: 0 0 1.25rem 1.25rem; */
   }
 
   .app-navbar {
