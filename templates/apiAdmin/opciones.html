@@ -3,17 +3,18 @@
 <!DOCTYPE html>
 
 <html lang="es">
-    <head
-    	<meta charset="UTF-8">
-    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-    	<title>Opciones</title>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opciones del himno</title>
 
-        <script src="{% static 'js/apiAdmin/logoutAdmin.js' %}"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    </head>
+    <script src="{% static 'js/apiAdmin/logoutAdmin.js' %}"></script>
+    <script src="{% static 'js/share/cambiarModo.js' %}"></script>
 
     <script>
       const salir = () => {
@@ -36,70 +37,81 @@
         window.location.href = "/administrador/eliminar/" + id;
       }
     </script>
+  </head>
 
   <body>
     {% include 'apiAdmin/navbar.html' %}
 
-    <div class="d-flex justify-content-center align-items-center w-100 h-100 top-0 start-0 mt-5 mb-5 min-vh-100">
-      <div class="card p-4 shadow bg-light">
-        <div class="card-body">
-          <div class="container w-100 text-center">
-
-            <p class="fw-bold fs-4 lh-1">Himno {{ himno.numero }}</p>
-            <p class="fw-bold fs-4 lh-1">{{ himno.titulo }}</p>
-            <hr class="m-5">
-
-            {% for item in parrafos %}
-              {% if forloop.counter in coros_ids %}
-                <p class="fw-bold fs-5 lh-1">Coro</p>
-                <p class="fw-bold fs-5 mb-5">{{ item.parrafo|linebreaksbr }}</p>
-              {% else %}
-                <p class="fw-bold fs-5 lh-1">{{ item.index }}</p>
-                <p class="fs-5 mb-5">{{ item.parrafo|linebreaksbr }}</p>
-              {% endif %}
-            {% endfor %}
-          </div>
-
-          {% if esActivo %}
-            <button type="button" class="btn btn-info" onClick="desactivar('{{ himno.himno_id }}')">Desactivar</button>
-          {% elif activo %}
-            <button type="button" class="btn btn-info" onClick="activar('{{ himno.himno_id }}')" disabled>Activar</button>
-          {% else %}
-            <button type="button" class="btn btn-info" onClick="activar('{{ himno.himno_id }}')">Activar</button>
-          {% endif %}
-          <button type="button" class="btn btn-primary" onClick="modificar('{{ himno.himno_id }}')">Modificar</button>
-          <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#confirmarEliminarModal">Eliminar</button>
-          <button type="button" class="btn btn-danger" onClick="salir()">Salir</button>
-        </div>
+    <main class="container py-4 mb-5">
+      <div class="app-toolbar mb-4 no-print">
+        <a href="/administrador/listarHimnos/" class="btn btn-sm app-btn-soft"><i class="bi bi-arrow-left me-1"></i> Volver a himnos</a>
+        {% if esActivo %}
+        <span class="app-status-pill"><i class="bi bi-check-circle"></i> Himno activo</span>
+        {% else %}
+        <span class="app-card-meta"><i class="bi bi-music-note me-1"></i> Himno {{ himno.numero }}</span>
+        {% endif %}
       </div>
-    </div>
+
+      <article class="app-form-card mx-auto">
+        <header class="text-center mb-4">
+          <span class="app-card-meta">Himno</span>
+          <p class="app-reading-title fs-4 mb-1">{{ himno.numero }}</p>
+          <h1 class="app-reading-title fs-3 mb-3">{{ himno.titulo }}</h1>
+          <div class="app-ornament">
+            <span class="app-ornament-line"></span>
+            <img src="{% static 'img/florLoto.png' %}" alt="">
+            <span class="app-ornament-line"></span>
+          </div>
+        </header>
+
+        <hr class="my-4">
+
+        <div class="app-reading app-reading--hymn">
+          {% for item in parrafos %}
+          {% if forloop.counter in coros_ids %}
+          <div class="mb-5">
+            <span class="app-chorus-label"><i class="bi bi-repeat"></i> Coro</span>
+            <p class="fs-5 app-chorus mb-0">{{ item.parrafo|linebreaksbr }}</p>
+          </div>
+          {% else %}
+          <p class="fs-5 mb-5"><span class="app-verse-number fs-6">{{ item.index }}</span>{{ item.parrafo|linebreaksbr }}</p>
+          {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="app-action-bar no-print">
+          {% if esActivo %}
+          <button type="button" class="btn app-btn-soft" onclick="desactivar('{{ himno.himno_id }}')"><i class="bi bi-x-circle me-1"></i> Desactivar</button>
+          {% elif activo %}
+          <button type="button" class="btn app-btn-soft" onclick="activar('{{ himno.himno_id }}')" disabled><i class="bi bi-check-circle me-1"></i> Activar</button>
+          {% else %}
+          <button type="button" class="btn app-btn-soft" onclick="activar('{{ himno.himno_id }}')"><i class="bi bi-check-circle me-1"></i> Activar</button>
+          {% endif %}
+          <button type="button" class="btn app-btn-primary" onclick="modificar('{{ himno.himno_id }}')"><i class="bi bi-pencil me-1"></i> Modificar</button>
+          <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmarEliminarModal"><i class="bi bi-trash me-1"></i> Eliminar</button>
+          <button type="button" class="btn app-btn-soft" onclick="salir()">Salir</button>
+        </div>
+      </article>
+    </main>
 
     {% include 'share/footer.html' %}
 
-    <!-- Modal -->
-
-    <div class="modal fade" id="confirmarEliminarModal" tabindex="-1">
-      <div class="modal-dialog">
+    <div class="modal fade" id="confirmarEliminarModal" tabindex="-1" aria-labelledby="confirmarEliminarLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h1 class="modal-title fs-5" id="confirmarEliminarLabel">Eliminar Himno {{ himon.himno_id }} {{ himno.titulo }}</h1>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <h2 class="modal-title h5" id="confirmarEliminarLabel">Eliminar himno {{ himno.himno_id }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
-
           <div class="modal-body">
-            <h3>¿Seguro que quiere Eliminar el Himno?</h3>
+            <p class="mb-0">¿Seguro que quieres eliminar <strong>{{ himno.titulo }}</strong>? Esta acción no se puede deshacer.</p>
           </div>
-
           <div class="modal-footer">
-            <button type="button" class="btn btn-primary" onClick="confirmarEliminar('{{ himno.himno_id }}')">Confirmar</button>
-            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn app-btn-soft" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-danger" onclick="confirmarEliminar('{{ himno.himno_id }}')"><i class="bi bi-trash me-1"></i> Confirmar eliminación</button>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Fin Modal -->
-
   </body>
-
 </html>

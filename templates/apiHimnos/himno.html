@@ -3,50 +3,64 @@
 <!DOCTYPE html>
 
 <html lang="es">
-    <head>
-    	<meta charset="UTF-8">
-    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 
-        <script src="{% static 'js/share/cambiarFontSize.js' %}"></script>
-        <script src="{% static 'js/share/cambiarModo.js' %}"></script>
+    <script src="{% static 'js/share/cambiarFontSize.js' %}"></script>
+    <script src="{% static 'js/share/cambiarModo.js' %}"></script>
 
+    <title>{{ himno.titulo }}</title>
+  </head>
 
-    	<title>{{ himno.titulo }}</title>
+  <body>
+    {% include 'apiHimnos/navbar.html' %}
 
-    </head>
+    <main class="container py-4 mb-5">
+      <div class="app-toolbar mb-4 no-print">
+        <a href="/himnos/" class="btn btn-sm app-btn-soft"><i class="bi bi-arrow-left me-1"></i> Volver a himnos</a>
+        <span class="app-card-meta"><i class="bi bi-music-note me-1"></i> Himno {{ himno.numero }}</span>
+        <button type="button" class="btn btn-sm app-btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i> Imprimir</button>
+      </div>
 
-    <body>
-        {% include 'apiHimnos/navbar.html' %}
+      <article class="app-form-card mx-auto">
+        <header class="text-center mb-4">
+          <span class="app-card-meta">Himno</span>
+          <p class="titulo app-reading-title fs-4 mb-1">{{ himno.numero }}</p>
+          <h1 class="titulo app-reading-title fs-3 mb-3">{{ himno.titulo }}</h1>
+          <div class="app-ornament">
+            <span class="app-ornament-line"></span>
+            <img src="{% static 'img/florLoto.png' %}" alt="">
+            <span class="app-ornament-line"></span>
+          </div>
+        </header>
 
-        <main class="container mt-4 mb-5 h-100 w-100 text-center">
+        <hr class="my-4">
 
-            <p class="titulo fw-bold fs-4 lh-1 mt-5">Himno {{ himno.numero }}</p>
-            <p class="titulo fw-bold fs-4 lh-1">{{ himno.titulo }}</p>
-            <hr class="m-5">
+        <div class="app-reading app-reading--hymn">
+          {% for item in parrafos %}
+          {% if forloop.counter in coros_ids %}
+          <div class="mb-5">
+            <span class="app-chorus-label"><i class="bi bi-repeat"></i> Coro</span>
+            <p class="parrafo fs-5 app-chorus mb-0">{{ item.parrafo|linebreaksbr }}</p>
+          </div>
+          {% else %}
+          <p class="parrafo fs-5 mb-5"><span class="app-verse-number fs-6">{{ item.index }}</span>{{ item.parrafo|linebreaksbr }}</p>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </article>
+    </main>
 
-            {% for item in parrafos %}
-                {% if forloop.counter in coros_ids %}
-                    <p class="parrafo fw-bold fs-5 lh-1">Coro</p>
-                    <p class="parrafo fw-bold fs-5 mb-5">{{ item.parrafo|linebreaksbr }}</p>
-                {% else %}
-                    <p class="parrafo fw-bold fs-5 lh-1">{{ item.index }}</p>
-                    <p class="parrafo fs-5 mb-5">{{ item.parrafo|linebreaksbr }}</p>
-                {% endif %}
-            {% endfor %}
-
-            <br><br>
-
-        </main>
-
-        {% include 'share/footer.html' %}
-    </body>
+    {% include 'share/footer.html' %}
 
     <script>
-        adjuntarTextoQuery([".parrafo", ".titulo"])
+      adjuntarTextoQuery([".parrafo", ".titulo"]);
     </script>
-
+  </body>
 </html>

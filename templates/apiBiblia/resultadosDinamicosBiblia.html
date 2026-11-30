@@ -1,46 +1,49 @@
 {% load static %}
 
-<div class="container-fluid" style="margin-top: 10rem;">
-    {% if librosAntiguoTestamento %}
-    <div class="container text-center mt-5">
-        <h1>Antiguo Testamento</h1>
-    </div>
+<div>
+  {% if librosAntiguoTestamento %}
+  <h2 class="app-testament-title"><span><i class="bi bi-journal"></i></span> Antiguo Testamento</h2>
+
+  <div class="row g-4">
     {% for item in librosAntiguoTestamento %}
-
-    <div class="container mt-5">
-        <h2>{{ item.nombreLibro }}</h2>
-        <hr class="mt-2 mb-3" />
-        <div class="row">
-            {% for index in item.cantidadCapitulos %}
-            <div class="card bg-secondary-subtle d-flex justify-content-center m-2" style="height: 5rem; width: 5rem;">
-                <h4 class="card-title text-center">{{ forloop.counter }}</h4>
-                <a class="stretched-link" href="/biblia/palabra/{{ item.index }}/{{ forloop.counter }}"></a>
-            </div>
-            {% endfor %}
+    <div class="col-12 col-lg-6">
+      <section class="app-book-section h-100">
+        <h3 class="app-book-title">{{ item.nombreLibro }}</h3>
+        <div class="app-chapter-grid">
+          {% for index in item.cantidadCapitulos %}
+          <a class="app-chapter" href="/biblia/palabra/{{ item.index }}/{{ forloop.counter }}" aria-label="Capítulo {{ forloop.counter }} de {{ item.nombreLibro }}">{{ forloop.counter }}</a>
+          {% endfor %}
         </div>
+      </section>
     </div>
-
     {% endfor %}
-    {% endif %}
+  </div>
+  {% endif %}
 
-    {% if librosNuevoTestamento %}
-    <div class="container text-center mt-5">
-        <h1>Nuevo Testamento</h1>
-    </div>
+  {% if librosNuevoTestamento %}
+  <h2 class="app-testament-title app-testament-title--new mt-5"><span><i class="bi bi-journal-bookmark"></i></span> Nuevo Testamento</h2>
+
+  <div class="row g-4">
     {% for item in librosNuevoTestamento %}
-
-    <div class="container mt-5">
-        <h2>{{ item.nombreLibro }}</h2>
-        <hr class="mt-2 mb-3" />
-        <div class="row">
-            {% for index in item.cantidadCapitulos %}
-            <div class="card bg-secondary-subtle d-flex justify-content-center m-2" style="height: 5rem; width: 5rem;">
-                <h4 class="card-title text-center">{{ forloop.counter }}</h4>
-                <a class="stretched-link" href="/biblia/palabra/{{ item.index }}/{{ forloop.counter }}"></a>
-            </div>
-            {% endfor %}
+    <div class="col-12 col-lg-6">
+      <section class="app-book-section app-book-section--new h-100">
+        <h3 class="app-book-title">{{ item.nombreLibro }}</h3>
+        <div class="app-chapter-grid">
+          {% for index in item.cantidadCapitulos %}
+          <a class="app-chapter" href="/biblia/palabra/{{ item.index }}/{{ forloop.counter }}" aria-label="Capítulo {{ forloop.counter }} de {{ item.nombreLibro }}">{{ forloop.counter }}</a>
+          {% endfor %}
         </div>
+      </section>
     </div>
     {% endfor %}
-    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if not librosAntiguoTestamento and not librosNuevoTestamento %}
+  <div class="app-empty-state">
+    <i class="bi bi-search"></i>
+    <strong class="text-reset d-block mb-1">No encontramos ese libro</strong>
+    <span class="small">Revisa la ortografía o prueba con otro nombre.</span>
+  </div>
+  {% endif %}
 </div>

@@ -1,16 +1,21 @@
-<div class="container mt-5 mb-5 mw-100" style="width: 40rem;">
+<div class="app-search-panel mb-4">
   <form method="get" onsubmit="return false;">
+    <label class="app-field-label" for="buscar-libro">Buscar libro</label>
     <div class="input-group input-group-lg">
-        <input
-            class="form-control shadow bg-secondary-subtle"
-            type="text"
-            name="libro"
-            placeholder="Ingrese el Nombre del Libro"
-            hx-get="{% url 'ApiBiblia_obtenerLibros' %}"
-            hx-target="#listaBiblia"
-            hx-trigger="load, input"
-            hx-include="form-inputs, input, button"
-        />
-      </div>
+      <span class="input-group-text app-input-icon"><i class="bi bi-search"></i></span>
+      <input
+        id="buscar-libro"
+        class="form-control app-input"
+        type="text"
+        name="libro"
+        placeholder="Ej.: Génesis, Salmos, Juan..."
+        autocomplete="off"
+        hx-get="{% url 'ApiBiblia_obtenerLibros' %}"
+        hx-target="#listaBiblia"
+        hx-trigger="load, input changed delay:200ms"
+        hx-include="closest form"
+      />
+    </div>
+    <span class="app-card-meta d-block mt-2"><i class="bi bi-info-circle me-1"></i> El listado se filtra automáticamente mientras escribes.</span>
   </form>
 </div>

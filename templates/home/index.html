@@ -6,10 +6,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Himnos y Biblia: busca himnos, lee la Palabra y comparte la selección activa de la comunidad." />
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 
     <script src="{% static 'js/share/cambiarFontSize.js' %}"></script>
     <script src="{% static 'js/share/cambiarModo.js' %}"></script>
@@ -20,114 +22,94 @@
   <body>
     {% include 'apiHimnos/navbar.html' %}
 
-    <main class="vh-100 mt-5">
+    <section class="app-hero">
+      <div class="container text-center text-md-start">
+        <span class="app-eyebrow"><i class="bi bi-stars"></i> Bienvenido</span>
+        <h1 class="app-hero-title">Canta, lee y comparte</h1>
+        <p class="app-hero-text mb-0">Un lugar sencillo para encontrar himnos y la Palabra, con una lectura cómoda en cualquier dispositivo.</p>
+      </div>
+    </section>
 
-      <div class="container-fluid d-flex flex-row justify-content-center align-items-center">
+    <main class="container py-5">
+      <h2 class="app-section-title"><i class="bi bi-lightning-charge app-section-icon"></i> Selección de hoy</h2>
 
-          {% if himnoActivo %}
-          <div class="container d-flex flex-column justify-content-center align-items-center">
-            <h3 class="text-center mb-5 mt-5">Himno Activo</h3>
-
-            <div class="card m-3 shadow bg-secondary-subtle" style="width: 16rem; height: 11.5rem">
-                <div class="card-body text-center ml-2 mr-2 mt-2 mb-4 position-relative">
-                    <div class="position-absolute top-0 end-0 border rounded-circle bg-success" style="height: 2rem; width: 2rem;"></div>
-                    <h6 class="card-title mt-3">{{ himnoActivo.himno_id_fk.numero }}</h6>
-
-                        <div class="container w-100 mb-2">
-                            <div class="border border-dark bg-dark d-inline-block w-25"></div>
-                                <img
-                                    src="{% static 'img/florLoto.png' %}"
-                                    alt="Logo"
-                                    style="height: 1.2rem"
-                                />
-                            <div class="border border-dark bg-dark d-inline-block w-25"></div>
-                        </div>
-
-                        <h6 class="card-text">{{ himnoActivo.himno_id_fk.titulo }}</h6>
-                        <a href="/himnos/{{ himnoActivo.himno_id_fk.himno_id }}" class="stretched-link"></a>
-                    </div>
-                </div>
+      <div class="row g-4 justify-content-center">
+        {% if himnoActivo %}
+        <div class="col-12 col-md-6 col-xl-4">
+          <a class="app-card app-card-link app-card-body d-block h-100 position-relative" href="/himnos/{{ himnoActivo.himno_id_fk.himno_id }}">
+            <span class="app-active-dot" aria-label="Himno activo"></span>
+            <p class="app-card-meta mb-1">Himno activo</p>
+            <p class="app-card-number mb-2">{{ himnoActivo.himno_id_fk.numero }}</p>
+            <div class="app-ornament">
+              <span class="app-ornament-line"></span>
+              <img src="{% static 'img/florLoto.png' %}" alt="">
+              <span class="app-ornament-line"></span>
             </div>
-
-    {% elif not himnoActivo %}
-
-    <div class="container w-100">
-        <h3 class="text-center">Por Ahora no hay Himno Activo</h3>
-    </div>
-
-    {% endif %}
-
-    {% if versiculosActivos %}
-
-    <div class="container d-flex flex-column justify-content-center align-items-center">
-        <h3 class="text-center mb-5 mt-5">Versiculos Activos</h3>
-
-        <div class="card m-3 shadow bg-secondary-subtle" style="width: 16rem; height: 11.5rem">
-            <div class="card-body text-center ml-2 mr-2 mt-2 mb-4 position-relative">
-                <div class="position-absolute top-0 end-0 border rounded-circle bg-success" style="height: 2rem; width: 2rem;"></div>
-                <h6 class="card-title mt-3">{{ versiculosActivos.versiculos_activos_comienzo_fk.nombreLibro }} {{ versiculosActivos.versiculos_activos_comienzo_fk.capitulo}}</h6>
-
-                    <div class="container w-100 mb-2">
-                        <div class="border border-dark bg-dark d-inline-block w-25"></div>
-                            <img
-                                src="{% static 'img/florLoto.png' %}"
-                                alt="Logo"
-                                style="height: 1.2rem"
-                            />
-                        <div class="border border-dark bg-dark d-inline-block w-25"></div>
-                    </div>
-
-                    {% if versiculosActivos.versiculos_activos_comienzo_fk.versiculo == versiculosActivos.versiculos_activos_fin_fk.versiculo %}
-                        <h6 class="card-text">Versiculo {{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }}</h6>
-                    {% else %}
-                        <h6 class="card-text">Versiculos del {{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }} al {{ versiculosActivos.versiculos_activos_fin_fk.versiculo }}</h6>
-                    {% endif %}
-
-                    <a href="/biblia/palabra/{{ versiculosActivos.versiculos_activos_comienzo_fk.libro }}/{{ versiculosActivos.versiculos_activos_comienzo_fk.capitulo }}/{{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }}/{{ versiculosActivos.versiculos_activos_fin_fk.versiculo }}"
-                        class="stretched-link"></a>
-                </div>
-            </div>
+            <h3 class="app-card-title h6">{{ himnoActivo.himno_id_fk.titulo }}</h3>
+            <span class="btn btn-sm app-btn-soft mt-3"><i class="bi bi-arrow-right-circle me-1"></i> Abrir himno</span>
+          </a>
         </div>
+        {% else %}
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="app-empty-state h-100 d-flex flex-column justify-content-center">
+            <i class="bi bi-music-note"></i>
+            <strong class="text-reset">Por ahora no hay himno activo</strong>
+            <span class="small">Cuando se seleccione uno, aparecerá aquí.</span>
+          </div>
+        </div>
+        {% endif %}
 
-      {% elif not versiculosActivos %}
-
-      <div class="container w-100 mt-5">
-          <h3 class="text-center">Por Ahora no hay Versiculos Activos</h3>
+        {% if versiculosActivos %}
+        <div class="col-12 col-md-6 col-xl-4">
+          <a class="app-card app-card-link app-card-body d-block h-100 position-relative" href="/biblia/palabra/{{ versiculosActivos.versiculos_activos_comienzo_fk.libro }}/{{ versiculosActivos.versiculos_activos_comienzo_fk.capitulo }}/{{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }}/{{ versiculosActivos.versiculos_activos_fin_fk.versiculo }}">
+            <span class="app-active-dot" aria-label="Versículos activos"></span>
+            <p class="app-card-meta mb-1">Lectura activa</p>
+            <p class="app-card-number app-card-number--text mb-2">{{ versiculosActivos.versiculos_activos_comienzo_fk.nombreLibro }} {{ versiculosActivos.versiculos_activos_comienzo_fk.capitulo }}</p>
+            <div class="app-ornament">
+              <span class="app-ornament-line"></span>
+              <img src="{% static 'img/florLoto.png' %}" alt="">
+              <span class="app-ornament-line"></span>
+            </div>
+            {% if versiculosActivos.versiculos_activos_comienzo_fk.versiculo == versiculosActivos.versiculos_activos_fin_fk.versiculo %}
+            <h3 class="app-card-title h6">Versículo {{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }}</h3>
+            {% else %}
+            <h3 class="app-card-title h6">Versículos del {{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }} al {{ versiculosActivos.versiculos_activos_fin_fk.versiculo }}</h3>
+            {% endif %}
+            <span class="btn btn-sm app-btn-soft mt-3"><i class="bi bi-arrow-right-circle me-1"></i> Abrir lectura</span>
+          </a>
+        </div>
+        {% else %}
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="app-empty-state h-100 d-flex flex-column justify-content-center">
+            <i class="bi bi-book"></i>
+            <strong class="text-reset">Por ahora no hay versículos activos</strong>
+            <span class="small">Cuando se seleccione una lectura, aparecerá aquí.</span>
+          </div>
+        </div>
+        {% endif %}
       </div>
 
-      {% endif %}
-      </div>
+      <h2 class="app-section-title mt-5 pt-3"><i class="bi bi-compass app-section-icon"></i> Explorar</h2>
 
-      <div class="container mt-5 mb-5"><hr></div>
-        <div class="container w-100 d-flex">
-            <div class="container row d-flex justify-content-center">
-                <div class="card shadow bg-secondary-subtle" style="width: 16rem; height: 15.5rem">
-                    <img src="{% static 'img/himnario.png' %}" class="card-img-top mt-3" alt="Himnos" style="width: 14rem;">
-                    <div class="card-body">
-                        <h4 class="text-center">Himnos</h4>
-                        <a class="link stretched-link" href="/himnos/"></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="container row d-flex justify-content-center">
-                <div class="card shadow bg-secondary-subtle" style="width: 16rem; height: 15.5rem">
-                    <img src="{% static 'img/himnario.png' %}" class="card-img-top mt-3" alt="Biblia" style="width: 14rem;">
-                    <div class="card-body">
-                        <h4 class="text-center">Biblia</h4>
-                        <a class="link stretched-link" href="/biblia/"></a>
-                    </div>
-                </div>
-            </div>
+      <div class="row g-4 justify-content-center">
+        <div class="col-12 col-md-6 col-xl-4">
+          <a class="app-card app-card-link app-card-body app-feature-card d-flex flex-column justify-content-center" href="/himnos/">
+            <span class="app-feature-icon"><i class="bi bi-music-note-beamed"></i></span>
+            <h3 class="h5 fw-bold mb-1">Himnos</h3>
+            <p class="app-card-meta mb-0">Busca por número, título o fragmento de la letra.</p>
+          </a>
         </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+          <a class="app-card app-card-link app-card-body app-feature-card d-flex flex-column justify-content-center" href="/biblia/">
+            <span class="app-feature-icon"><i class="bi bi-book-half"></i></span>
+            <h3 class="h5 fw-bold mb-1">Biblia</h3>
+            <p class="app-card-meta mb-0">Recorre los libros y capítulos con lectura cómoda.</p>
+          </a>
+        </div>
+      </div>
     </main>
 
     {% include 'share/footer.html' %}
   </body>
-
-  <!--
-  <script>
-      adjuntarTextoQuery([".parrafo", ".titulo"])
-  </script>
-  -->
 </html>

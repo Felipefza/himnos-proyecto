@@ -1,49 +1,58 @@
-<div class="container">
-  <nav class="navbar navbar-expand-xl navbar-light shadow card mt-3 bg-secondary-subtle">
+<div class="container app-nav-shell">
+  <nav class="navbar navbar-expand-lg app-navbar" aria-label="Navegación principal">
     <div class="container-fluid">
-      <a class="navbar-brand" href="/">Proyecto</a>
-      <button class="navbar-toggler border border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <a class="navbar-brand app-brand" href="/">
+        <span class="app-brand-mark"><i class="bi bi-music-note-beamed"></i></span>
+        <span>Himnos y Biblia<small>Comunidad</small></span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav">
+        <ul class="navbar-nav me-auto gap-3">
           <li class="nav-item">
-            <a class="nav-item nav-link active" href="/">Home</a>
+            <a class="nav-link app-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="/" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
+              <i class="bi bi-house-door me-1"></i> Inicio
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-item nav-link" href="/himnos/">Himnos</a>
+            <a class="nav-link app-nav-link {% if request.resolver_match.url_name == 'ApiHimnos_listarHimnos' or request.resolver_match.url_name == 'ApiHimnos_mostrarHimno' %}active{% endif %}" href="/himnos/" {% if request.resolver_match.url_name == 'ApiHimnos_listarHimnos' or request.resolver_match.url_name == 'ApiHimnos_mostrarHimno' %}aria-current="page"{% endif %}>
+              <i class="bi bi-music-note-list me-1"></i> Himnos
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-item nav-link" href="/biblia/">Biblia</a>
+            <a class="nav-link app-nav-link {% if request.resolver_match.url_name == 'ApiBiblia_listarBiblia' or request.resolver_match.url_name == 'ApiBiblia_mostrarCapitulo' or request.resolver_match.url_name == 'ApiBiblia_mostrarVersiculos' or request.resolver_match.url_name == 'ApiBiblia_mostrarRangoVersiculos' %}active{% endif %}" href="/biblia/" {% if request.resolver_match.url_name == 'ApiBiblia_listarBiblia' or request.resolver_match.url_name == 'ApiBiblia_mostrarCapitulo' or request.resolver_match.url_name == 'ApiBiblia_mostrarVersiculos' or request.resolver_match.url_name == 'ApiBiblia_mostrarRangoVersiculos' %}aria-current="page"{% endif %}>
+              <i class="bi bi-book me-1"></i> Biblia
+            </a>
           </li>
         </ul>
 
-        <div class="d-flex flex-row-reverse w-100">
-            <div class="btn-group">
-                <button class="btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                    <i class="bi bi-type"></i>
-                </button>
-
-               <div class="dropdown-menu w-auto align-items-center container p-3 dropdown-menu-end">
-                   <p class="fs-4">Configuraciones</p>
-                   <label for="font-select">Tamaño del Texto</label>
-
-                   <div class="container d-flex justify-content-center">
-                       <button id="disminuir-font-size" class="btn col" type="button" onclick="disminuirFontSize()">
-                           <p class="fs-6">A</p>
-                       </button>
-                       <button id="aumentar-font-size" class="btn col" type="button" onclick="aumentarFontSize()">
-                           <p class="fs-2">A</p>
-                       </button>
-                   </div>
-
-
-               </div>
-            </div>
-
-            <button class="btn" type="button" onclick="toggleMode()">
-                <i id="toggle-mode-icon" class="bi bi-moon"></i>
+        <div class="d-flex align-items-center gap-2">
+          <div class="btn-group">
+            <button class="app-icon-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Configuración de lectura" title="Configuración de lectura">
+              <i class="bi bi-type"></i>
             </button>
+
+            <div class="dropdown-menu dropdown-menu-end app-settings-menu shadow">
+              <p class="app-settings-title">Configuración de lectura</p>
+              <p class="app-settings-hint">Ajusta el tamaño del texto en los himnos y versículos.</p>
+              <span class="app-field-label">Tamaño del texto</span>
+              <div class="app-font-controls">
+                <button id="disminuir-font-size" class="btn" type="button" onclick="disminuirFontSize()" aria-label="Disminuir tamaño del texto">
+                  <i class="bi bi-dash-lg me-1"></i><span class="fs-6">A</span>
+                </button>
+                <button id="aumentar-font-size" class="btn" type="button" onclick="aumentarFontSize()" aria-label="Aumentar tamaño del texto">
+                  <i class="bi bi-plus-lg me-1"></i><span class="fs-2">A</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="app-icon-btn" type="button" onclick="toggleMode()" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+            <i id="toggle-mode-icon" class="bi bi-moon"></i>
+          </button>
         </div>
       </div>
     </div>

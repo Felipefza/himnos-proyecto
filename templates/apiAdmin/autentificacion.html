@@ -3,46 +3,57 @@
 <!doctype html>
 
 <html lang="es">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 
-        <title>Autentificación Administrador</title>
+    <script src="{% static 'js/share/cambiarFontSize.js' %}"></script>
+    <script src="{% static 'js/share/cambiarModo.js' %}"></script>
 
-        <script>
-        const cancelar = () => {
-            window.location.href = "/"
-        }
-        </script>
-    </head>
+    <title>Autentificación Administrador</title>
 
-    <body>
-        {% include 'apiHimnos/navbar.html' %}
+    <script>
+      const cancelar = () => {
+        window.location.href = "/"
+      }
+    </script>
+  </head>
 
-        <main class="container mt-5 mb-5 h-100 w-100 min-vh-100 d-flex justify-content-center">
-            <div class="card shadow bg-light h-100">
-                <form class="container p-5" action="{% url 'ApiAdmin_autentificacion' %}" method="get">
-                    <h2 class="mt-5 mb-5 text-center">Autentificación Administrador</h2>
+  <body>
+    {% include 'apiHimnos/navbar.html' %}
 
-                    <label for="nombre-input">Nombre de Usuario</label>
-                    <input id="nombre-input" class="form-control mb-4" type="text" name="usuario" placeholder="Ingrese el Nombre de Usuario">
+    <main class="container py-5 mb-5">
+      <div class="app-login-card mx-auto">
+        <div class="app-login-mark"><i class="bi bi-shield-lock"></i></div>
+        <h1 class="h4 text-center fw-bold mb-1">Acceso de administración</h1>
+        <p class="app-card-meta text-center mb-4">Ingresa tus credenciales para continuar.</p>
 
-                    <label for="contrasena-input">Contraseña</label>
-                    <input id="contrasena-input" class="form-control mb-4" type="password" name="contrasena" placeholder="Ingrese la Contraseña">
+        <form action="{% url 'ApiAdmin_autentificacion' %}" method="get">
+          <label class="app-field-label" for="nombre-input">Nombre de usuario</label>
+          <div class="input-group mb-3">
+            <span class="input-group-text app-input-icon"><i class="bi bi-person"></i></span>
+            <input id="nombre-input" class="form-control app-input" type="text" name="usuario" placeholder="Tu usuario" autocomplete="username" required>
+          </div>
 
-                    <div class="container mt-5 d-flex flex-row-reverse">
-                        <button class="btn btn-danger m-3" type="button" onClick="cancelar()">Cancelar</button>
-                        <button class="btn btn-primary m-3" type="submit">Entrar</button>
-                    </div>
-                </form>
-            </div>
-        </main>
+          <label class="app-field-label" for="contrasena-input">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text app-input-icon"><i class="bi bi-lock"></i></span>
+            <input id="contrasena-input" class="form-control app-input" type="password" name="contrasena" placeholder="Tu contraseña" autocomplete="current-password" required>
+          </div>
 
-        {% include 'share/footer.html' %}
+          <div class="app-form-actions">
+            <button class="btn app-btn-soft" type="button" onclick="cancelar()">Cancelar</button>
+            <button class="btn app-btn-primary" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i> Entrar</button>
+          </div>
+        </form>
+      </div>
+    </main>
 
-    </body>
+    {% include 'share/footer.html' %}
+  </body>
 </html>

@@ -1,48 +1,44 @@
 {% load static %}
 
-<div class="container-fluid d-flex row g-3 justify-content-center">
-
+<div class="row g-3 justify-content-center">
   {% if himnoActivo %}
-  <div class="card m-3 shadow bg-secondary-subtle" style="width: 16rem; height: 11.5rem">
-    <div class="card-body text-center ml-2 mr-2 mt-2 mb-4 position-relative">
-      <div class="position-absolute top-0 end-0 border rounded-circle bg-success" style="height: 2rem; width: 2rem;"></div>
-      <p class="parrafo card-title mt-3 fs-6">{{ himnoActivo.numero }}</p>
-
-      <div class="container w-100 mb-2">
-        <div class="border border-dark bg-dark d-inline-block w-25"></div>
-        <img
-          src="{% static 'img/florLoto.png' %}"
-          alt="Logo"
-          style="height: 1.2rem"
-        />
-        <div class="border border-dark bg-dark d-inline-block w-25"></div>
+  <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+    <a class="app-card app-card-link app-card-body h-100 d-block position-relative text-center" href="/{{ himno_url }}/{{ himnoActivo.himno_id }}">
+      <span class="app-active-dot" aria-label="Himno activo"></span>
+      <p class="app-card-meta mb-1">Himno activo</p>
+      <p class="app-card-number mb-2">{{ himnoActivo.numero }}</p>
+      <div class="app-ornament">
+        <span class="app-ornament-line"></span>
+        <img src="{% static 'img/florLoto.png' %}" alt="">
+        <span class="app-ornament-line"></span>
       </div>
-
-      <p class="parrafo card-text fs-6">{{ himnoActivo.titulo }}</p>
-      <a class="stretched-link" href="/{{ himno_url }}/{{ himnoActivo.himno_id }}"></a>
-    </div>
+      <p class="app-card-title h6">{{ himnoActivo.titulo }}</p>
+    </a>
   </div>
   {% endif %}
 
   {% for item in himnos %}
-  <div class="card m-3 shadow bg-secondary-subtle" style="width: 16rem; height: 11.5rem">
-    <div class="card-body text-center mt-2 mb-4 ml-2 mr-2">
-      <p class="parrafo card-title mt-3 fs-6">{{ item.numero }}</p>
-
-      <div class="container w-100 mb-2">
-        <div class="border border-dark bg-dark d-inline-block w-25"></div>
-        <img
-          src="{% static 'img/florLoto.png' %}"
-          alt="Logo"
-          style="height: 1.2rem"
-        />
-        <div class="border border-dark bg-dark d-inline-block w-25"></div>
+  <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+    <a class="app-card app-card-link app-card-body h-100 d-block text-center" href="/{{ himno_url }}/{{ item.himno_id }}">
+      <p class="app-card-meta mb-1">Himno</p>
+      <p class="app-card-number mb-2">{{ item.numero }}</p>
+      <div class="app-ornament">
+        <span class="app-ornament-line"></span>
+        <img src="{% static 'img/florLoto.png' %}" alt="">
+        <span class="app-ornament-line"></span>
       </div>
-
-      <p class="parrafo card-text fs-6">{{ item.titulo }}</p>
-      <a class="stretched-link" href="/{{ himno_url }}/{{ item.himno_id }}"></a>
+      <p class="app-card-title h6">{{ item.titulo }}</p>
+    </a>
+  </div>
+  {% empty %}
+  {% if not himnoActivo %}
+  <div class="col-12">
+    <div class="app-empty-state">
+      <i class="bi bi-search"></i>
+      <strong class="text-reset d-block mb-1">No encontramos himnos</strong>
+      <span class="small">Prueba con otro número, título o fragmento de la letra.</span>
     </div>
   </div>
+  {% endif %}
   {% endfor %}
-
 </div>

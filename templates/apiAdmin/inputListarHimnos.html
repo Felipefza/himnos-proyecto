@@ -1,59 +1,79 @@
-<div class="container mt-5 mb-5">
+<div class="app-search-panel mb-4">
   <form method="get">
-
-    <div id="form-inputs" class="form-group row mb-3">
-      <div class="col">
-        <input
-          class="form-control shadow bg-secondary-subtle"
-          type="text"
-          name="numero"
-          placeholder="número: 254"
-          hx-get="{% url obtenerHimnos_url %}"
-          hx-target="#listaHimnos"
-          hx-trigger="load, input"
-          hx-include="form-inputs, input, button"
-        />
+    <div id="form-inputs" class="row g-3">
+      <div class="col-12 col-md-4">
+        <label class="app-field-label" for="admin-buscar-numero">Número</label>
+        <div class="input-group">
+          <span class="input-group-text app-input-icon"><i class="bi bi-hash"></i></span>
+          <input
+            id="admin-buscar-numero"
+            class="form-control app-input"
+            type="text"
+            name="numero"
+            placeholder="Ej.: 254"
+            hx-get="{% url obtenerHimnos_url %}"
+            hx-target="#listaHimnos"
+            hx-trigger="load, input changed delay:200ms"
+            hx-include="closest form"
+          />
+        </div>
       </div>
 
-      <div class="col col-md-8 col-lg-9">
-        <input
-          class="form-control shadow bg-secondary-subtle"
-          type="text"
-          name="titulo"
-          placeholder="titulo: las sendas anchas dejaré"
-          hx-get="{% url obtenerHimnos_url %}"
-          hx-target="#listaHimnos"
-          hx-trigger="input"
-          hx-include="form-inputs, input, button"
-        />
+      <div class="col-12 col-md-8">
+        <label class="app-field-label" for="admin-buscar-titulo">Título</label>
+        <div class="input-group">
+          <span class="input-group-text app-input-icon"><i class="bi bi-fonts"></i></span>
+          <input
+            id="admin-buscar-titulo"
+            class="form-control app-input"
+            type="text"
+            name="titulo"
+            placeholder="Ej.: las sendas anchas dejaré"
+            hx-get="{% url obtenerHimnos_url %}"
+            hx-target="#listaHimnos"
+            hx-trigger="input changed delay:200ms"
+            hx-include="closest form"
+          />
+        </div>
+      </div>
+
+      <div class="col-12">
+        <label class="app-field-label" for="admin-buscar-letra">Letra</label>
+        <div class="input-group">
+          <span class="input-group-text app-input-icon"><i class="bi bi-quote"></i></span>
+          <input
+            id="admin-buscar-letra"
+            class="form-control app-input"
+            type="text"
+            name="letra"
+            placeholder="Ej.: no puede el mundo ser mi hogar..."
+            hx-get="{% url obtenerHimnos_url %}"
+            hx-target="#listaHimnos"
+            hx-trigger="input changed delay:200ms"
+            hx-include="closest form"
+          />
+        </div>
       </div>
     </div>
 
-    <input
-      class="form-control shadow bg-secondary-subtle"
-      type="text"
-      name="letra"
-      placeholder="letra: no puede el mundo ser mi hogar..."
-      hx-get="{% url obtenerHimnos_url %}"
-      hx-target="#listaHimnos"
-      hx-trigger="input"
-      hx-include="form-inputs, input, button"
-    />
-
-    <div class="container w-100 d-flex flex-row-reverse mt-4">
-      <select
-        class="form-select form-select-sm shadow bg-secondary-subtle"
-        style="width: auto"
-        name="ordenar"
-        hx-get="{% url obtenerHimnos_url %}"
-        hx-target="#listaHimnos"
-        hx-trigger="click"
-        hx-include="form-inputs, input, button"
-      >
-        {% for llave, valor in opciones.items %}
-        <option value="{{ llave }}">{{ valor }}</option>
-        {% endfor %}
-      </select>
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mt-4">
+      <span class="app-card-meta"><i class="bi bi-funnel me-1"></i> La búsqueda se actualiza mientras escribes</span>
+      <div>
+        <label class="visually-hidden" for="admin-ordenar-himnos">Ordenar resultados</label>
+        <select
+          id="admin-ordenar-himnos"
+          class="form-select form-select-sm app-select"
+          name="ordenar"
+          hx-get="{% url obtenerHimnos_url %}"
+          hx-target="#listaHimnos"
+          hx-trigger="change"
+          hx-include="closest form"
+        >
+          {% for llave, valor in opciones.items %}
+          <option value="{{ llave }}">{{ valor }}</option>
+          {% endfor %}
+        </select>
+      </div>
     </div>
   </form>
 </div>

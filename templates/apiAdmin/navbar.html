@@ -1,29 +1,41 @@
-<div class="container">
-  <nav class="navbar navbar-expand-xl navbar-light bg-secondary-subtle shadow card mt-3">
+<div class="container app-nav-shell">
+  <nav class="navbar navbar-expand-lg app-navbar" aria-label="Navegación de administración">
     <div class="container-fluid">
-      <a class="navbar-brand" href="/administrador/">Proyecto</a>
-      <button class="navbar-toggler border border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <a class="navbar-brand app-brand" href="/administrador/">
+        <span class="app-brand-mark"><i class="bi bi-shield-lock"></i></span>
+        <span>Administración<small>Panel de control</small></span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbarNav" aria-controls="adminNavbarNav" aria-expanded="false" aria-label="Abrir menú">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav">
+
+      <div class="collapse navbar-collapse" id="adminNavbarNav">
+        <ul class="navbar-nav me-auto gap-3">
           <li class="nav-item">
-            <a class="nav-item nav-link active" href="/administrador/">Home</a>
+            <a class="nav-link app-nav-link {% if request.resolver_match.url_name == 'ApiAdmin_autentificacion' %}active{% endif %}" href="/administrador/" {% if request.resolver_match.url_name == 'ApiAdmin_autentificacion' %}aria-current="page"{% endif %}>
+              <i class="bi bi-house-door me-1"></i> Inicio
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-item nav-link" href="/administrador/listarHimnos/">Himnos</a>
+            <a class="nav-link app-nav-link {% if request.resolver_match.url_name == 'ApiAdmin_listarHimnos' or request.resolver_match.url_name == 'ApiAdmin_opcionesHimno' or request.resolver_match.url_name == 'ApiAdmin_agregar' or request.resolver_match.url_name == 'ApiAdmin_modificar' %}active{% endif %}" href="/administrador/listarHimnos/" {% if request.resolver_match.url_name == 'ApiAdmin_listarHimnos' or request.resolver_match.url_name == 'ApiAdmin_opcionesHimno' or request.resolver_match.url_name == 'ApiAdmin_agregar' or request.resolver_match.url_name == 'ApiAdmin_modificar' %}aria-current="page"{% endif %}>
+              <i class="bi bi-music-note-list me-1"></i> Himnos
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-item nav-link" href="/administrador/opcionesBiblia/">Biblia</a>
+            <a class="nav-link app-nav-link {% if request.resolver_match.url_name == 'ApiAdmin_opcionesBiblia' or request.resolver_match.url_name == 'ApiAdmin_desactivarVersiculosActivos' %}active{% endif %}" href="/administrador/opcionesBiblia/" {% if request.resolver_match.url_name == 'ApiAdmin_opcionesBiblia' or request.resolver_match.url_name == 'ApiAdmin_desactivarVersiculosActivos' %}aria-current="page"{% endif %}>
+              <i class="bi bi-book me-1"></i> Biblia
+            </a>
           </li>
         </ul>
-        <div class="container-fluid d-flex flex-row-reverse">
-            <button class="btn" type="button" onClick="logout()">
-                <i class="bi bi-box-arrow-right fs-4"></i>
-            </button>
-            <button class="btn" type="button" onclick="toggleMode()">
-                <i id="toggle-mode-icon" class="bi bi-moon"></i>
-            </button>
+
+        <div class="d-flex align-items-center gap-2">
+          <button class="app-icon-btn" type="button" onclick="toggleMode()" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+            <i id="toggle-mode-icon" class="bi bi-moon"></i>
+          </button>
+          <button class="app-icon-btn" type="button" onclick="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
         </div>
       </div>
     </div>
