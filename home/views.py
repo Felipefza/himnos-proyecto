@@ -22,16 +22,18 @@ def home(request: HttpRequest) -> HttpResponse:
     fecha: str | None | object = request.GET.get('fecha')
 
     if type(fecha) == str:
-        fecha_datetime: datetime = datetime.strptime(fecha, '%Y-%m-%d')
+        try:
+            fecha_datetime: datetime = datetime.strptime(fecha, '%B %d, %Y')
 
-        historialHimnosActivos:     HistorialHimnosActivos     = historial_himnos(fecha_datetime)
-        historialVersiculosActivos: HistorialVersiculosActivos = historial_versiculos(fecha_datetime)
+            historialHimnosActivos:     HistorialHimnosActivos     = historial_himnos(fecha_datetime)
+            historialVersiculosActivos: HistorialVersiculosActivos = historial_versiculos(fecha_datetime)
 
-        datos['historial'] = {
-            'himnos':     historialHimnosActivos,
-            'versiculos': historialVersiculosActivos
-        }
-
+            datos['historial'] = {
+                'himnos':     historialHimnosActivos,
+                'versiculos': historialVersiculosActivos
+            }
+        except ValueError:
+            ...
 
     return render(
         request=request,

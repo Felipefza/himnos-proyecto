@@ -8,17 +8,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Himnos y Biblia: busca himnos, lee la Palabra y comparte la selección activa de la comunidad." />
 
-    <!-- BOOTSTRAP v6.0.0 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
-    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
-
-    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
 
-    <!-- HTMX -->
-    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" 
+          integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+          crossorigin="anonymous"></script>
 
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'calendar-17/css/style.css' %}">
 
     <script src="{% static 'js/share/cambiarFontSize.js' %}"></script>
     <script src="{% static 'js/share/cambiarModo.js' %}"></script>
@@ -42,7 +41,7 @@
 
       <div class="row g-4 justify-content-center">
         {% if himnoActivo %}
-        <div class="col-12 md:col-6 xl:col-4">
+        <div class="col-12 col-md-6 col-xl-4">
           <a class="app-card app-card-link app-card-body d-block h-100 position-relative" href="/himnos/{{ himnoActivo.himno_id_fk.himno_id }}">
             <span class="app-active-dot" aria-label="Himno activo"></span>
             <p class="app-card-meta mb-1">Himno activo</p>
@@ -57,7 +56,7 @@
           </a>
         </div>
         {% else %}
-        <div class="col-12 md:col-6 xl:col-4">
+        <div class="col-12 col-md-6 col-xl-4">
           <div class="app-empty-state h-100 d-flex flex-column justify-content-center">
             <i class="bi bi-music-note"></i>
             <strong class="text-reset">Por ahora no hay himno activo</strong>
@@ -67,7 +66,7 @@
         {% endif %}
 
         {% if versiculosActivos %}
-        <div class="col-12 md:col-6 xl:col-4">
+        <div class="col-12 col-md-6 col-xl-4">
           <a class="app-card app-card-link app-card-body d-block h-100 position-relative" href="/biblia/palabra/{{ versiculosActivos.versiculos_activos_comienzo_fk.libro }}/{{ versiculosActivos.versiculos_activos_comienzo_fk.capitulo }}/{{ versiculosActivos.versiculos_activos_comienzo_fk.versiculo }}/{{ versiculosActivos.versiculos_activos_fin_fk.versiculo }}">
             <span class="app-active-dot" aria-label="Versículos activos"></span>
             <p class="app-card-meta mb-1">Lectura activa</p>
@@ -86,7 +85,7 @@
           </a>
         </div>
         {% else %}
-        <div class="col-12 md:col-6 xl:col-4">
+        <div class="col-12 col-md-6 col-xl-4">
           <div class="app-empty-state h-100 d-flex flex-column justify-content-center">
             <i class="bi bi-book"></i>
             <strong class="text-reset">Por ahora no hay versículos activos</strong>
@@ -119,14 +118,19 @@
       <h2 class="app-section-title mt-5 pt-3"><i class="bi bi-compass app-section-icon"></i> Historial</h2>
 
       <div class="row g-4 justify-content-center">
-        <form class="col-12 md:col-6 xl:col-4" action="#calendar" method="get">
-          <div id="calendar" class="py-3" data-bs-toggle="datepicker" data-bs-inline="true">
-            <input type="hidden" name="fecha">
+        <form id="calendar" class="col-12 col-md-6 col-xl-4" action="#calendar" method="get">
+          <input type="text" class="cl-form-control w-50 text-center cl-mx-auto cl-mb-3" id="result" placeholder="Select date" name="fecha" readonly>
+
+          <div class="cl-row">
+            <div class="cl-col-md-12">
+              <div id="inline_cal"></div>
+            </div>
           </div>
+
           <button class="btn btn-primary" type="submit">Elegir</button>
         </form>
 
-        <div class="col-12 md:col-6 xl:col-4">
+        <div class="col-12 col-md-6 col-xl-4">
           {% if historial %}
           <div class="text-center app-card app-card-link app-card-body d-block position-relative">
             <div class="container mb-5">
@@ -167,5 +171,7 @@
     </main>
 
     {% include 'share/footer.html' %}
+
+    <script src="{% static 'calendar-17/js/snippet.js' %}"></script>
   </body>
 </html>
