@@ -43,5 +43,3 @@ class HistorialVersiculosActivos(models.Model):
     historial_fecha = DateField(auto_now_add=True)
 
     objects: models.Manager = models.Manager()
-
-

@@ -1,12 +1,6 @@
 from django.db import models
-from django.db.models import (
-    CASCADE,
-    AutoField,
-    DateField,
-    ForeignKey,
-    IntegerField,
-    TextField,
-)
+from django.db.models import (CASCADE, AutoField, DateField, ForeignKey,
+                              IntegerField, TextField)
 
 # Create your models here.
 
@@ -66,3 +60,5 @@ class HistorialHimnosActivos(models.Model):
     id = models.AutoField(primary_key=True)
     historial_himno_id_fk = ForeignKey(to=Himnos, on_delete=CASCADE)
     historial_fecha = DateField(auto_now_add=True)
+
+    objects: models.Manager = models.Manager()

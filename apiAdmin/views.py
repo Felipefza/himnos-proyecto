@@ -6,8 +6,10 @@ from django.db.models import ObjectDoesNotExist, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 
-from apiBiblia.models import Versiculos, VersiculosActivos
-from apiHimnos.models import Himnos, HimnosActivo, ParrafoCoros, Parrafos
+from apiBiblia.models import (HistorialVersiculosActivos, Versiculos,
+                              VersiculosActivos)
+from apiHimnos.models import (Himnos, HimnosActivo, HistorialHimnosActivos,
+                              ParrafoCoros, Parrafos)
 from static.scripts.busqueda import BusquedaFuzz
 
 from .forms import HimnoForm
@@ -24,8 +26,6 @@ def obtenerHimnos(request: HttpRequest) -> HttpResponse:
   himnoActivo: HimnosActivo | None = HimnosActivo.objects.first()
 
   if himnoActivo:
-
-
     himnos      = himnos.exclude(himno_id=himnoActivo.himno_id_fk.himno_id)
     himnoActivo = Himnos.objects.get(himno_id=himnoActivo.himno_id_fk.himno_id)
 
@@ -165,6 +165,9 @@ def activarHimno(request: HttpRequest, himno_id: int) -> HttpResponse:
     himno: QuerySet[Himnos] = Himnos.objects.get(himno_id=himno_id)
     himnoActivo: HimnosActivo = HimnosActivo(himno_id_fk=himno)
     himnoActivo.save()
+
+    historialHimnoActivo: HistorialHimnosActivos = HistorialHimnosActivos(historial_himno_id_fk=himno)
+    historialHimnoActivo.save()
 
   return redirect('ApiAdmin_listarHimnos')
 
@@ -382,7 +385,7 @@ def agregarVersiculosActivos(request: HttpRequest) -> HttpResponse:
         }
     }
 
-    datos['cantidadCapitulos']  = [ index for index in range(1, obtenerCantidadCapitulos('Génesis')            + 1) ]
+    datos['cantidadCapitulos']  = [ index for index in range(1, obtenerCantidadCapitulos('Génesis')     + 1) ]
     datos['cantidadVersiculos'] = [ index for index in range(1, obtenerCantidadVersiculos('Génesis', 1) + 1) ]
 
     if request.method == 'POST':
@@ -426,6 +429,9 @@ def agregarVersiculosActivos(request: HttpRequest) -> HttpResponse:
 
                 versiculosActivos: VersiculosActivos = VersiculosActivos(versiculos_activos_comienzo_fk=versiculosComienzo, versiculos_activos_fin_fk=versiculosFin)
                 versiculosActivos.save()
+
+                historialVersiculosActivos: HistorialVersiculosActivos = HistorialVersiculosActivos(historial_comienzo_fk=versiculosComienzo, historial_fin_fk=versiculosFin)
+                historialVersiculosActivos.save()
 
             except AssertionError as e:
                 print(e)

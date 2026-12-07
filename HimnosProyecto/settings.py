@@ -20,14 +20,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# SECRET_KEY = "dacc0425-31df-4fb4-b8a5-4be73910be07&5640d4c4-7488-40df-88f8-53dc58056fa7"
-
-SECRET_KEY = os.environ.get("SECRET_KEY")
-
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG = True
+DEBUG = False
+
+
+# SECURITY WARNING: keep the secret key used in production secret!
+if DEBUG:
+    SECRET_KEY = "dacc0425-31df-4fb4-b8a5-4be73910be07&5640d4c4-7488-40df-88f8-53dc58056fa7"
+else:
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+
+    # PYTHON3 MANAGE.PY CHECK --DEPLOY
+    SECURE_HSTS_SECONDS            = True
+    SECURE_SSL_REDIRECT            = True
+    SESSION_COOKIE_SECURE          = True
+    CSRF_COOKIE_SECURE             = True
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD            = True
+
+
 
 ALLOWED_HOSTS = ['*']
 URL = "http://localhost"
@@ -152,12 +164,3 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 #         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
 #     },
 # }
-
-# CHECK --DEPLOY
-SECURE_HSTS_SECONDS            = True
-SECURE_SSL_REDIRECT            = True
-SESSION_COOKIE_SECURE          = True
-CSRF_COOKIE_SECURE             = True
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD            = True
-
